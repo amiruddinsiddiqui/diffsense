@@ -1,0 +1,28 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "DiffSense analyzes GitHub PR diffs in real time and delivers AI-driven insights, risk signals, and actionable feedback on code changes.",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "author": "amiruddin",
+  "license": "ISC",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.89.0",
+    "amqplib": "^0.10.9",
+    "arctic": "^3.7.0",
+    "cookie-parser": "^1.4.7",
+    "crypto": "^1.0.1",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "fetch": "^1.1.0",
+    "filesystem": "^1.0.1",
+    "jsonwebtoken": "^9.0.3",
+    "nodemon": "^3.1.11",
+    "pg": "^8.16.3",
+    "postgres": "^3.4.8",
+    "router": "^2.2.0"
+  }
+}
