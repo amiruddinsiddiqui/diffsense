@@ -1,16 +1,7 @@
-const db = require('../config/db.js');
+const db = require('../../common/config/db.js');
+const e = require("express");
 
 class User{
-    static async find(){
-        const {data, error} = await db.from('users').select('*');
-        if(error){
-            throw new Error(error.message);
-        }else {
-            console.log("in usermodel")
-            return data;
-        }
-    }
-
     static async findOne(githubUserId){
         const {data, error} = await db.from("users").select("*").eq("github_id", githubUserId).maybeSingle();
         if(error){
@@ -26,6 +17,13 @@ class User{
             throw new Error(error.message);
         }else {
             return data;
+        }
+    }
+
+    static async deleteUser(githubUserId){
+        const {error} = await db.from('users').delete().eq("github_id", githubUserId);
+        if (error) {
+            throw e;
         }
     }
 }

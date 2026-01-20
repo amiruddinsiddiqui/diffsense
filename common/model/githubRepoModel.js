@@ -4,15 +4,7 @@ class GithubRepo {
     static async findAllByUserId(userId) {
         const { data, error } = await db
             .from("github_events")
-            .select(`
-                id,
-                repo_name,
-                repo_owner,
-                event_type,
-                payload,
-                llm_response,
-                created_at
-            `)
+            .select(`*`)
             .eq("user_id", userId)
             .order("created_at", { ascending: false });
 
@@ -21,13 +13,25 @@ class GithubRepo {
     }
 
     static async saveRepoEvent(repoEventData) {
-        const { error } = await db
+        const { error, data } = await db
             .from("github_events")
-            .insert(repoEventData);
+            .insert(repoEventData).select("id").maybeSingle();
 
         if (error) {
             throw new Error(error.message);
         }
+        return data;
+    }
+
+    static async updateEventAnalysis(eventId, codeReview){
+        const {error, data} = await db.from("github_events")
+            .update({llm_analysis: codeReview}).eq("id", eventId).select(); // select: return this row
+
+        if (error) {
+            console.error("Supabase Update Event Analysis Error:", error);
+            throw error;
+        }
+        return data;
     }
 }
 

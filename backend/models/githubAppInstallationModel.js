@@ -1,4 +1,4 @@
-const db = require('./../config/db.js');
+const db = require('../../common/config/db.js');
 
 class githubInstallation {
     static async upsert(installationId, id){
@@ -11,9 +11,6 @@ class githubInstallation {
         if(error){
             throw new Error(error.message);
         }
-        // else {
-        //     return user;
-        // }
     }
 
     static async getUserId(installationId){
@@ -21,7 +18,7 @@ class githubInstallation {
             .from("github_installations")
             .select("user_id")
             .eq("installation_id", installationId)
-            .single();
+            .maybeSingle();
         if(error){
             throw new Error(error.message);
         }
