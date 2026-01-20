@@ -1,10 +1,11 @@
 const db = require('../models/UserModel.js');
 
-const createNewUser = async (name, email, githubUserId) => {
+const createNewUser = async (name, email, githubUserId, accessToken) => {
         const user = {
                 name,
                 email,
-                github_id:githubUserId
+                github_id:githubUserId,
+                github_access_token: accessToken
         }
         return await db.save(user);
 }

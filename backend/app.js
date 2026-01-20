@@ -1,3 +1,4 @@
+const express = require("express");
 const userRoute = require('./routes/user.route');
 const githubAppJwt = require('./auth/githubAppJwt.js');
 
@@ -5,8 +6,8 @@ const webhookRoute = require('./routes/webhookRoute');
 const oauthRoute = require("./routes/oauth.route.js");
 const githubEventRoute = require('./routes/repo.route.js');
 const cookieParser = require("cookie-parser");
-const express = require("express");
 const { jwtMiddleware } = require('./middlewares/jwt.js');
+const logger = require("./middlewares/logger.js");
 
 const app = express();
 
@@ -19,22 +20,16 @@ app.use(
     })
 );
 
-const logger = (req, res, next) => {
-    console.log(`At [${new Date().toLocaleString()}] Request hit on endpoint: ${req.originalUrl}`)
-    next();
-}
-
 app.use(cookieParser());
 app.use(logger);
 
-app.use('/webhook', webhookRoute);
-app.use('/acc', jwtMiddleware, userRoute);
-app.use('/user', jwtMiddleware, githubEventRoute);
-
 // OAuth callback
 app.use("/auth/github", oauthRoute);
+app.use('/webhook', webhookRoute);
+app.use('/user', jwtMiddleware, userRoute);
+app.use('/repo', jwtMiddleware, githubEventRoute);
 
-app.get("/", (req, res)=>{
+app.get("/health", (req, res)=>{
     return res.status(200).json({message:"Health is good"});
 })
 

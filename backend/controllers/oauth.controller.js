@@ -3,15 +3,11 @@
 const { generateState } = require('arctic');
 const github = require('../oauth/github.js');
 const { createNewUser, findUserByGithubId } = require('../services/oauth.service.js');
+const { generateToken } = require('./../middlewares/jwt.js');
 
 
 const getGithubLoginPage = async (req, res) => {
-    if (req.user) {
-        // req.user means jwt token present
-        return res.redirect("/"); // 302 status code
-    }
-
-    const state = generateState(); // State is a way to protect your OAuth flow from CSRF attacks
+    const state = generateState(); // State is a way to protect OAuth flow from CSRF attacks
 
     const url = github.createAuthorizationURL(state, ["user:email"]);
 
@@ -69,10 +65,15 @@ const githubCallback = async (req, res) => {
 
     const user = await findUserByGithubId(githubUserId);
     if(user){
-        // add in jwt
-        // ....
+        // create a jwt payload
+        const payload = {
+            id:githubUserId,
+            email:user.email,
+        }
+        const jwtToken = generateToken(payload);
         res.clearCookie("oauth_state");
-        return res.redirect("/");
+        // return res.redirect("/");
+        return res.status(200).json({token: jwtToken});
     }
 
     const githubEmailUrl = "https://api.github.com/user/emails";
@@ -89,11 +90,18 @@ const githubCallback = async (req, res) => {
 
     const email = primaryEmail.email;
 
-    const newUser = await createNewUser(name, email, githubUserId);
-    // add in jwt
-    // ....
+    const newUser = await createNewUser(name, email, githubUserId, accessToken);
+
+    // jwt payload
+    const payload = {
+        id:githubUserId,
+        email:email,
+
+    }
+    const jwtToken = generateToken(payload);
     res.clearCookie("oauth_state");
-    return res.redirect("/");
+    // return res.redirect("/");
+    return res.status(200).json({token: jwtToken});
 }
 
 module.exports = { getGithubLoginPage, githubCallback } ;

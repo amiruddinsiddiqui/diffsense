@@ -4,6 +4,7 @@ const githubInstallationDb = require("../models/githubAppInstallationModel");
 const fetchPushDiff = require("../utils/fetchPushDiff");
 const {saveRepoEvent} = require("./repo.service");
 const fetchPullRequest = require("../utils/fetchPullRequest");
+const enqueJob = require('../producer/sendDiff');
 
 
 const handleEvent = async (github_event, payload) => {
@@ -36,7 +37,7 @@ const handleEvent = async (github_event, payload) => {
             return await handlePushEvent(payload, user_id, installationToken, github_event);
         }
         else if(github_event === "pull_request"){
-            return await handlePullRequestEvent(payload, installationToken);
+            return await handlePullRequestEvent(payload, user_id, installationToken, github_event);
         }
     } catch (e) {
         console.error("event handle function failed:", e);
@@ -61,37 +62,55 @@ async function handlePushEvent(payload, user_id, installationToken, github_event
             repo_name: repo,
             event_type: github_event,
             payload: JSON.stringify(diff),
-            llm_response: null,
+            // llm_analysis -> persist llm_analysis in worker/
         };
 
-        await saveRepoEvent(repoEvent);
+        const savedEventRow = await saveRepoEvent(repoEvent); // returns id
+        const message = {
+            eventId : savedEventRow.id,
+            event : repoEvent
+        }
+        // console.log("PUSH DIFF:\n", diff);
+        await enqueJob(message);
 
-        console.log("PUSH DIFF:\n", diff);
     } catch (err) {
         console.error("Push event failed:", err);
         throw err;
-        // return res.sendStatus(500);
-        // return res.status(500).json({ error: "Webhook failed to fetch push diff" });
     }
 }
 
 
-async function handlePullRequestEvent(payload, installationToken){
+async function handlePullRequestEvent(payload, user_id, installationToken, github_event){
     try {
-        // const installationToken = await getInstallationToken(installationId);
         const { pull_request, repository } = payload;
 
         const owner = repository.owner.login;
         const repo = repository.name;
         const prNumber = pull_request.number;
 
-        const diff = await fetchPullRequest(owner, repo, prNumber, installationToken);
-        console.log("PR DIFF:\n", diff);
+        const prData = await fetchPullRequest(owner, repo, prNumber, installationToken);
+        // console.log("PR DIFF:\n", prData);
 
+        const repoEvent = {
+            user_id: user_id,
+            repo_owner: owner,
+            repo_name: repo,
+            event_type: github_event, //pull_request
+            pr_number: prNumber,
+            payload: JSON.stringify(prData),
+            // llm_analysis -> persist llm_analysis in worker/
+        };
+
+        const savedEventRow = await saveRepoEvent(repoEvent); // returns id
+        const message = {
+            eventId : savedEventRow.id,
+            event : repoEvent,
+            access_token: installationToken
+        }
+        await enqueJob(message);
     } catch (err) {
         console.error("Push event failed:", err);
         throw err;
-        // return res.status(500).json({ error: "Webhook failed to fetch PR diff" });
     }
 }
 

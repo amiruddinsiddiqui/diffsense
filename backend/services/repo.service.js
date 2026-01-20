@@ -1,6 +1,5 @@
-const repoDb = require("../models/githubRepoModel");
-const userDb = require("../models/UserModel")
-
+const repoDb = require("../../common/model/githubRepoModel");
+const userDb = require("../models/UserModel");
 
 const getAllRepoFromGithub = async (user_id) => {
     try {
@@ -24,30 +23,24 @@ const getAllRepoFromGithub = async (user_id) => {
     }
 }
 
-const findAllUserRepo = async (user_id) => {
-    try {
-        return await repoDb.findAllByUserId(user_id);
-    } catch (e) {
-        console.log(e);
-        return null;
-    }
-}
-
 const saveRepoEvent = async (repoEvent) => {
     try {
-        await repoDb.saveRepoEvent(repoEvent);
+        return await repoDb.saveRepoEvent(repoEvent);
     } catch (e) {
         console.log(e);
         return null;
     }
 }
 
-module.exports = {findAllUserRepo, getAllRepoFromGithub, saveRepoEvent};
-// id uuid primary key default gen_random_uuid(),
-// user_id uuid references users(id) on delete cascade not null,
-// repo_name text not null,
-// repo_owner text not null,
-// event_type text not null check ( event_type in ('push', 'pull_request') ),
-// payload text not null, -- raw webhook JSON string
-// llm_response text, -- raw LLM output
+const repoEventAnalysis = async (githubId) => {
+    try {
+        const {id} = await userDb.findOne(githubId);
 
+        return await repoDb.findAllByUserId(id);
+    } catch (e) {
+        console.log(e)
+        return null;
+    }
+}
+
+module.exports = {getAllRepoFromGithub, saveRepoEvent, repoEventAnalysis};

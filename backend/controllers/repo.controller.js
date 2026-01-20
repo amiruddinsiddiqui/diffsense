@@ -1,6 +1,6 @@
-const {findAllUserRepo, getAllRepoFromGithub} = require('../services/repo.service');
+const {repoEventAnalysis, getAllRepoFromGithub} = require('../services/repo.service');
 
-const getAllUserRepo = async (req, res) => {
+const getAllUserRepoGithub = async (req, res) => {
     try {
         const {id} = req.user; // jwt payload
         const data = await getAllRepoFromGithub(id);
@@ -11,6 +11,14 @@ const getAllUserRepo = async (req, res) => {
     }
 }
 
+const getAllRepoAnalysis = async (req, res) => {
+    try {
+        const {id} = req.user; // githubUserId
+        const repoData = await repoEventAnalysis(id);
+        return res.status(200).json({response : repoData});
+    } catch (e) {
+        return res.status(401).json({error:"repo not found"});
+    }
+}
 
-
-module.exports = getAllUserRepo;
+module.exports = {getAllUserRepoGithub, getAllRepoAnalysis};

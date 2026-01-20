@@ -9,4 +9,13 @@ const findUser = async (githubId) => {
     }
 }
 
-module.exports = findUser;
+const deleteUser = async (githubId) => {
+    try {
+        await db.deleteUser(githubId);
+    } catch (e) {
+        console.log(e);
+        return null;
+    }
+}
+
+module.exports = {findUser, deleteUser};

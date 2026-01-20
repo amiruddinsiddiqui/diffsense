@@ -1,6 +1,7 @@
 const router = require('express').Router();
-const getAllUserRepo = require("./../controllers/repo.controller");
+const {getAllUserRepoGithub, getAllRepoAnalysis} = require("./../controllers/repo.controller");
 
-router.get("/repo", getAllUserRepo);
+router.get("/all", getAllUserRepoGithub);
+router.get("/processed", getAllRepoAnalysis)
 
 module.exports = router;

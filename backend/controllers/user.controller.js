@@ -1,8 +1,9 @@
-const findUser = require('../services/user.service');
+const {findUser, deleteUser} = require('../services/user.service');
+const db = require("../models/UserModel");
 
-const getUser = async (req, res) => {
+const userProfile = async (req, res) => {
     try {
-        const { id } = req.user;
+        const { id } = req.user; // from jwt
         const userData = await findUser(id);
         const user = {
             name: userData.name,
@@ -14,4 +15,15 @@ const getUser = async (req, res) => {
     }
 }
 
-module.exports = getUser;
+const userAccDel = async (req, res) => {
+    try {
+        const githubUserId = req.user.id; // from jwt
+        await deleteUser(githubUserId);
+        res.status(204);
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({error:"error occurred while deleting user"})
+    }
+}
+
+module.exports = {userProfile, userAccDel};

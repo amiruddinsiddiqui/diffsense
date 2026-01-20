@@ -10,8 +10,6 @@ const handleInstallation = async (payload) => {
 
         await installGithubDb.upsert(installationId, user.id);
 
-        // https://github.com/apps/diffmateai/installations/new
-
         return;
     } catch (e) {
         console.log("Error while github app installation", e);
