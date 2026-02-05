@@ -23,7 +23,7 @@ const jwtMiddleware = (req, res, next) => {
 }
 
 const generateToken = (payload) => {
-    return jwt.sign(payload, process.env.JWT_SECRET_KEY, {expiresIn:"120m"}); // 120 minutes
+    return jwt.sign(payload, process.env.JWT_SECRET_KEY, {expiresIn:"14d"}); // 14 days
 }
 
 module.exports = { jwtMiddleware, generateToken };

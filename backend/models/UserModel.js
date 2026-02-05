@@ -1,5 +1,5 @@
 const db = require('../../common/config/db.js');
-const e = require("express");
+
 
 class User{
     static async findOne(githubUserId){
@@ -23,7 +23,7 @@ class User{
     static async deleteUser(githubUserId){
         const {error} = await db.from('users').delete().eq("github_id", githubUserId);
         if (error) {
-            throw e;
+            throw error;
         }
     }
 }

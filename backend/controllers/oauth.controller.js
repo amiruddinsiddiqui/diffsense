@@ -73,7 +73,8 @@ const githubCallback = async (req, res) => {
         const jwtToken = generateToken(payload);
         res.clearCookie("oauth_state");
         // return res.redirect("/");
-        return res.status(200).json({token: jwtToken});
+        // return res.status(200).json({token: jwtToken});
+        return res.redirect(`http://localhost:5173/auth-success?token=${jwtToken}`);
     }
 
     const githubEmailUrl = "https://api.github.com/user/emails";
@@ -101,7 +102,7 @@ const githubCallback = async (req, res) => {
     const jwtToken = generateToken(payload);
     res.clearCookie("oauth_state");
     // return res.redirect("/");
-    return res.status(200).json({token: jwtToken});
+    return res.redirect(`http://localhost:5173/auth-success?token=${jwtToken}`);
 }
 
 module.exports = { getGithubLoginPage, githubCallback } ;

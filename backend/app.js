@@ -7,11 +7,13 @@ const oauthRoute = require("./routes/oauth.route.js");
 const githubEventRoute = require('./routes/repo.route.js');
 const cookieParser = require("cookie-parser");
 const { jwtMiddleware } = require('./middlewares/jwt.js');
+const corsConfig = require('./config/cors.config.js')
 const logger = require("./middlewares/logger.js");
 
 const app = express();
 
-// app.use(express.json());
+app.use(corsConfig);
+
 app.use(
     express.json({
         verify: (req, res, buf) => {
@@ -35,8 +37,9 @@ app.get("/health", (req, res)=>{
 
 // Post-install redirect
 app.get("/github/installed", (req, res) => {
-    console.log("GitHub App installed successfully");
-    res.send("GitHub App installed successfully");
+    // console.log("GitHub App installed successfully");
+    // res.send("GitHub App installed successfully");
+    return res.redirect("http://localhost:5173/dashboard")
 });
 
 module.exports = app;
